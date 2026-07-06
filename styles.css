@@ -1,0 +1,851 @@
+/* --- Google Fonts --- */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Sarabun:wght@400;500;700&display=swap');
+
+/* --- CSS Custom Variables --- */
+:root {
+    --bg-dark: #070b13;
+    --bg-panel: rgba(13, 20, 35, 0.75);
+    --border-glow: rgba(0, 242, 254, 0.2);
+    --border-glow-focus: rgba(0, 242, 254, 0.6);
+    
+    /* Neon Palettes */
+    --neon-cyan: #00f2fe;
+    --neon-magenta: #f35588;
+    --neon-purple: #9d4edd;
+    --neon-green: #00f5a0;
+    --neon-yellow: #ffb703;
+    
+    /* Text Colors */
+    --text-primary: #f8fafc;
+    --text-muted: #94a3b8;
+    
+    /* UI Fonts */
+    --font-sci: 'Orbitron', sans-serif;
+    --font-thai: 'Sarabun', sans-serif;
+    
+    /* Shadows */
+    --glow-cyan: 0 0 10px rgba(0, 242, 254, 0.4), 0 0 20px rgba(0, 242, 254, 0.1);
+    --glow-magenta: 0 0 10px rgba(243, 85, 136, 0.4);
+    --glow-green: 0 0 10px rgba(0, 245, 160, 0.4);
+    --glow-panel: 0 8px 32px 0 rgba(0, 0, 0, 0.6);
+}
+
+/* --- Global Reset & Scrollbars --- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: #030712;
+    color: var(--text-primary);
+    font-family: var(--font-thai);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+}
+
+/* Custom Science Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+}
+::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb {
+    background: var(--neon-cyan);
+    border-radius: 4px;
+    box-shadow: 0 0 5px var(--neon-cyan);
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--neon-magenta);
+}
+
+/* --- Arcade Frame Container --- */
+.arcade-frame {
+    width: 100%;
+    max-width: 580px;
+    height: 100vh;
+    max-height: 920px;
+    background: radial-gradient(circle at 50% 30%, #111827 0%, #030712 100%);
+    border: 3px solid rgba(0, 242, 254, 0.3);
+    border-radius: 16px;
+    box-shadow: 0 0 35px rgba(0, 242, 254, 0.25), inset 0 0 20px rgba(0, 0, 0, 0.9);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Responsive constraints */
+@media (max-height: 920px) {
+    .arcade-frame {
+        height: 100vh;
+        border-radius: 0;
+        border: none;
+    }
+}
+
+/* --- Screens Manager --- */
+.screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    flex-direction: column;
+    padding: 24px;
+    overflow-y: auto;
+    z-index: 10;
+}
+
+.screen.active {
+    display: flex;
+}
+
+/* --- Neon Terminal Headings --- */
+.title-container {
+    text-align: center;
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.glitch-title {
+    font-family: var(--font-sci);
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: #fff;
+    text-transform: uppercase;
+    text-shadow: var(--glow-cyan);
+    margin-bottom: 2px;
+}
+
+.sub-title {
+    font-size: 1.15rem;
+    color: var(--neon-green);
+    font-weight: bold;
+    letter-spacing: 2px;
+    text-shadow: var(--glow-green);
+}
+
+/* --- Glassmorphic Panels --- */
+.glass-panel {
+    background: var(--bg-panel);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border-glow);
+    border-radius: 14px;
+    box-shadow: var(--glow-panel);
+    padding: 16px;
+    margin-bottom: 16px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass-panel:focus-within {
+    border-color: var(--border-glow-focus);
+    box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
+}
+
+/* --- Buttons System --- */
+.btn-sci-fi {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border: 2px solid var(--neon-cyan);
+    color: #fff;
+    font-family: var(--font-sci);
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 12px 24px;
+    border-radius: 30px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: var(--glow-cyan);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 8px 0;
+}
+
+.btn-sci-fi::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+    transition: 0.5s;
+}
+
+.btn-sci-fi:hover::before {
+    left: 100%;
+}
+
+.btn-sci-fi:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 18px rgba(0, 242, 254, 0.7);
+    border-color: #fff;
+}
+
+.btn-sci-fi:active {
+    transform: translateY(1px);
+    filter: brightness(0.9);
+}
+
+.btn-magenta {
+    border-color: var(--neon-magenta);
+    box-shadow: var(--glow-magenta);
+}
+.btn-magenta:hover {
+    box-shadow: 0 0 18px rgba(243, 85, 136, 0.7);
+}
+
+.btn-green {
+    border-color: var(--neon-green);
+    box-shadow: var(--glow-green);
+}
+.btn-green:hover {
+    box-shadow: 0 0 18px rgba(0, 245, 160, 0.7);
+}
+
+.btn-yellow {
+    border-color: var(--neon-yellow);
+    box-shadow: 0 0 10px rgba(255, 183, 3, 0.4);
+}
+.btn-yellow:hover {
+    box-shadow: 0 0 18px rgba(255, 183, 3, 0.7);
+}
+
+/* --- Virtual Chemistry Lab Screen --- */
+.lab-grid {
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    gap: 12px;
+    height: 100%;
+}
+
+.lab-selectors {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.select-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.select-group label {
+    font-size: 0.85rem;
+    color: var(--neon-cyan);
+    font-weight: 700;
+}
+
+.science-select {
+    background: rgba(15, 23, 42, 0.8);
+    border: 1.5px solid var(--border-glow);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    outline: none;
+    cursor: pointer;
+    font-family: var(--font-thai);
+}
+
+.science-select:focus {
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 5px rgba(0, 242, 254, 0.5);
+}
+
+/* Lab Control Panel sliders */
+.lab-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.slider-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.slider-title {
+    color: var(--text-primary);
+}
+
+.slider-val {
+    color: var(--neon-yellow);
+}
+
+/* Science Sliders Customization */
+.science-slider {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.1);
+    outline: none;
+}
+
+.science-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--neon-cyan);
+    cursor: pointer;
+    box-shadow: 0 0 6px var(--neon-cyan);
+    transition: transform 0.1s;
+}
+
+.science-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+    background: #fff;
+}
+
+/* Step segments control */
+.step-tabs {
+    display: flex;
+    gap: 6px;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 3px;
+    border-radius: 8px;
+}
+
+.step-tab {
+    flex: 1;
+    text-align: center;
+    padding: 6px;
+    font-size: 0.85rem;
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--text-muted);
+    border: 1px solid transparent;
+    transition: all 0.2s;
+}
+
+.step-tab.active {
+    background: rgba(0, 242, 254, 0.15);
+    color: var(--neon-cyan);
+    border-color: rgba(0, 242, 254, 0.3);
+    font-weight: 700;
+}
+
+/* Simulation Demonstration container */
+.simulation-chamber {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 16px;
+    min-height: 180px;
+    align-items: center;
+}
+
+.flask-container {
+    width: 120px;
+    height: 150px;
+    margin: 0 auto;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+/* SVG Beaker Animation */
+.beaker-svg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    bottom: 0;
+    z-index: 5;
+    pointer-events: none;
+}
+
+.beaker-liquid {
+    width: 96px;
+    background-color: rgba(14, 165, 233, 0.3);
+    border-radius: 0 0 16px 16px;
+    position: relative;
+    overflow: hidden;
+    transition: height 0.5s ease, background-color 0.5s ease;
+    z-index: 2;
+    margin-bottom: 4px;
+}
+
+/* Wave sloshing in beaker */
+.liquid-wave {
+    position: absolute;
+    top: -12px;
+    left: -50%;
+    width: 200%;
+    height: 24px;
+    background: inherit;
+    filter: brightness(1.2);
+    border-radius: 38% 42% 40% 45% / 40% 45% 42% 38%;
+    animation: wave-slosh 4s infinite linear;
+}
+
+@keyframes wave-slosh {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.beaker-particles-canvas {
+    position: absolute;
+    width: 96px;
+    height: 120px;
+    bottom: 4px;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.science-report-panel {
+    height: 100%;
+    font-size: 0.9rem;
+    overflow-y: auto;
+    line-height: 1.5;
+    padding-right: 4px;
+}
+
+/* --- HUD Layout overlay (Game Screen) --- */
+#gameScreen {
+    padding: 0;
+    overflow: hidden;
+    position: relative;
+}
+
+canvas#gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-color: #020617;
+}
+
+.hud-panel {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    right: 16px;
+    pointer-events: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    z-index: 12;
+}
+
+.hud-left {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: auto;
+}
+
+.hud-stats-card {
+    background: rgba(13, 20, 35, 0.85);
+    border: 1.5px solid rgba(0, 242, 254, 0.3);
+    border-radius: 10px;
+    padding: 8px 12px;
+    backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    min-width: 140px;
+}
+
+.hud-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-family: var(--font-sci);
+    text-transform: uppercase;
+}
+
+.hud-value {
+    font-family: var(--font-sci);
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--neon-yellow);
+}
+
+.lives-container {
+    display: flex;
+    gap: 4px;
+    font-size: 1.1rem;
+    color: var(--neon-magenta);
+}
+
+.hud-right {
+    display: flex;
+    gap: 8px;
+    pointer-events: auto;
+}
+
+.hud-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1.5px solid var(--neon-cyan);
+    background: rgba(15, 23, 42, 0.9);
+    color: #fff;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 0 6px var(--border-glow);
+    transition: all 0.2s;
+}
+
+.hud-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 10px var(--neon-cyan);
+}
+
+/* Mission Center Banner */
+.mission-center {
+    position: absolute;
+    top: 110px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, rgba(13, 20, 35, 0.9) 0%, rgba(3, 7, 18, 0.95) 100%);
+    border: 2px solid var(--neon-green);
+    border-radius: 20px;
+    padding: 8px 24px;
+    text-align: center;
+    min-width: 280px;
+    pointer-events: none;
+    box-shadow: var(--glow-green);
+    z-index: 12;
+    backdrop-filter: blur(8px);
+}
+
+.mission-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+}
+
+.mission-target {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--neon-green);
+}
+
+/* Game Level Overlay text */
+.level-announce {
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.8);
+    opacity: 0;
+    font-family: var(--font-sci);
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--neon-cyan);
+    text-align: center;
+    pointer-events: none;
+    text-shadow: 0 0 20px rgba(0, 242, 254, 0.8);
+    transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 15;
+}
+
+.level-announce.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.2);
+}
+
+/* Active Shield Indicator on Screen */
+.shield-active-border {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 4px solid var(--neon-cyan);
+    pointer-events: none;
+    box-shadow: inset 0 0 30px rgba(0, 242, 254, 0.3);
+    z-index: 11;
+    display: none;
+    animation: pulse-shield 1.5s infinite alternate;
+}
+
+@keyframes pulse-shield {
+    from { opacity: 0.4; }
+    to { opacity: 0.9; }
+}
+
+/* --- Power-Up HUD indicator --- */
+.powerup-indicators {
+    position: absolute;
+    bottom: 24px;
+    left: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 12;
+}
+
+.powerup-badge {
+    background: rgba(13, 20, 35, 0.9);
+    border: 1.5px solid var(--neon-cyan);
+    border-radius: 8px;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: #fff;
+    box-shadow: var(--glow-cyan);
+    animation: slide-in-left 0.3s forwards;
+}
+
+@keyframes slide-in-left {
+    from { transform: translateX(-30px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+/* --- Menu, Instruction and Settings Screen styling --- */
+.menu-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: auto;
+    margin-bottom: 20px;
+    width: 100%;
+}
+
+.instructions-content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.inst-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    font-size: 0.95rem;
+}
+
+.inst-icon {
+    width: 38px;
+    height: 38px;
+    background: rgba(0, 242, 254, 0.1);
+    border: 1px solid var(--neon-cyan);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--neon-cyan);
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+/* --- Achievements List --- */
+.achievements-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    max-height: 480px;
+    overflow-y: auto;
+    padding-right: 6px;
+}
+
+.achievement-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    opacity: 0.5;
+    transition: all 0.3s;
+}
+
+.achievement-card.unlocked {
+    opacity: 1;
+    border-color: var(--neon-green);
+    box-shadow: 0 0 10px rgba(0, 245, 160, 0.15);
+}
+
+.ach-icon-container {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px dashed var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    background: rgba(0,0,0,0.2);
+    color: var(--text-muted);
+}
+
+.achievement-card.unlocked .ach-icon-container {
+    border-color: var(--neon-green);
+    border-style: solid;
+    color: var(--neon-green);
+    background: rgba(0, 245, 160, 0.1);
+}
+
+.ach-info h4 {
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.ach-info p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+/* --- Settings sliders & toggle --- */
+.settings-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 24px;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #1e293b;
+    border: 1px solid var(--border-glow);
+    transition: .4s;
+    border-radius: 34px;
+}
+
+.toggle-slider:before {
+    position: absolute;
+    content: "";
+    height: 16px;
+    width: 16px;
+    left: 3px;
+    bottom: 3px;
+    background-color: var(--text-muted);
+    transition: .4s;
+    border-radius: 50%;
+}
+
+input:checked + .toggle-slider {
+    background-color: rgba(0, 242, 254, 0.2);
+    border-color: var(--neon-cyan);
+}
+
+input:checked + .toggle-slider:before {
+    transform: translateX(26px);
+    background-color: var(--neon-cyan);
+    box-shadow: 0 0 6px var(--neon-cyan);
+}
+
+/* --- Screen Effects (Damage Red Flash, Shake) --- */
+.red-flash {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-color: rgba(243, 85, 136, 0.35);
+    pointer-events: none;
+    z-index: 40;
+    display: none;
+}
+
+.flash-trigger {
+    animation: red-flash-key 0.35s ease-out;
+    display: block;
+}
+
+@keyframes red-flash-key {
+    0% { opacity: 0; }
+    30% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+.shake {
+    animation: shake-key 0.35s ease-in-out;
+}
+
+@keyframes shake-key {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    15%, 45%, 75% { transform: translate3d(-6px, 0, 0); }
+    30%, 60%, 90% { transform: translate3d(6px, 0, 0); }
+}
+
+/* Floating bubbles effect on start screen */
+.floating-bubbles {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.bubble {
+    position: absolute;
+    bottom: -60px;
+    background: rgba(0, 242, 254, 0.15);
+    border: 1px solid rgba(0, 242, 254, 0.3);
+    border-radius: 50%;
+    animation: float-up infinite linear;
+}
+
+@keyframes float-up {
+    from {
+        transform: translateY(0) rotate(0deg);
+        opacity: 0.7;
+    }
+    to {
+        transform: translateY(-900px) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+/* Clickable Glass Panels */
+.glass-panel[onclick] {
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s, box-shadow 0.2s;
+}
+
+.glass-panel[onclick]:hover {
+    transform: translateY(-3px);
+    border-color: var(--neon-cyan) !important;
+    box-shadow: 0 8px 24px rgba(0, 242, 254, 0.22);
+}
+
+.glass-panel[onclick]:active {
+    transform: translateY(1px);
+    filter: brightness(0.9);
+}

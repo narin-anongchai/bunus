@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ซิ่งทะลุมิติ: ภารกิจพิทักษ์สารละลาย</title>
+    
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div class="arcade-frame" id="gameContainer">
+    <!-- Active Shield Screen Border -->
+    <div class="shield-active-border" id="shieldActiveBorder"></div>
+    
+    <!-- Red Damage Flash Layer -->
+    <div class="red-flash" id="damageFlash"></div>
+
+    <!-- Rising background chemistry bubbles -->
+    <div class="floating-bubbles" id="startBubbles" style="display: block;"></div>
+
+    <!-- MAIN MENU SCREEN -->
+    <div id="menuScreen" class="screen active">
+        
+        <div class="title-container" style="margin-top: 30px; z-index: 5;">
+            <div style="font-size: 3rem; color: var(--neon-cyan); filter: drop-shadow(var(--glow-cyan)); margin-bottom: 6px;">
+                <i class="fa-solid fa-vial-circle-check"></i>
+            </div>
+            <h1 class="glitch-title">ซิ่งทะลุมิติ</h1>
+            <h2 class="sub-title">ภารกิจพิทักษ์สารละลาย</h2>
+            
+            <!-- Developer Info -->
+            <div style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; margin-top: 8px; text-align: center; border: 1px solid rgba(255,255,255,0.06); padding: 8px 12px; border-radius: 8px; background: rgba(0,0,0,0.15); font-family: var(--font-thai);">
+                ผู้พัฒนา : นางนัยนา อนงค์ชัย ตำแหน่ง ครู วิทยฐานะ ครูชำนาญการพิเศษ<br>
+                โรงเรียนบ้านตาพราม สังกัด สพป.สุรินทร์ เขต 3
+            </div>
+        </div>
+
+        <!-- Player Name Input Card -->
+        <div class="glass-panel" style="margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; z-index: 5;" id="playerNameCard">
+            <label style="font-size: 0.82rem; color: var(--neon-cyan); font-weight: bold; text-align: left; display: flex; align-items: center; gap: 6px; font-family: var(--font-thai);">
+                <i class="fa-solid fa-user-astronaut"></i> กรอกชื่อนักวิทยาศาสตร์ผู้ซิ่ง:
+            </label>
+            <input type="text" id="playerNameInput" placeholder="กรุณาใส่ชื่อของคุณ..." style="width: 100%; padding: 8px 12px; border-radius: 16px; border: 1.5px solid var(--border-glow); background: rgba(15,23,42,0.85); color: #fff; outline: none; font-family: var(--font-thai); font-size: 0.95rem; text-align: center; transition: border-color 0.2s;" maxlength="15">
+        </div>
+
+        <div class="menu-options" style="z-index: 5;">
+            <button class="btn-sci-fi btn-green" onclick="App.launchDifficultySelect('campaign');">
+                <i class="fa-solid fa-play"></i> เริ่มภารกิจแคมเปญ
+            </button>
+            <button class="btn-sci-fi" onclick="App.launchDifficultySelect('endless');">
+                <i class="fa-solid fa-infinity"></i> โหมดไร้สิ้นสุด
+            </button>
+            <button class="btn-sci-fi btn-magenta" onclick="App.showScreen('libraryScreen')">
+                <i class="fa-solid fa-flask"></i> ห้องทดลองจำลอง
+            </button>
+            <button class="btn-sci-fi btn-yellow" onclick="App.showScreen('achievementsScreen')">
+                <i class="fa-solid fa-trophy"></i> เกียรติยศนักซิ่ง
+            </button>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <button class="btn-sci-fi" style="font-size: 0.9rem;" onclick="App.showScreen('settingsScreen')">
+                    <i class="fa-solid fa-sliders"></i> ตั้งค่าระบบ
+                </button>
+                <button class="btn-sci-fi" style="font-size: 0.9rem;" onclick="App.showScreen('instructionScreen')">
+                    <i class="fa-solid fa-circle-info"></i> วิธีการเล่น
+                </button>
+            </div>
+        </div>
+        
+        <!-- Ambient Score Info -->
+        <div style="text-align: center; font-size: 0.8rem; color: var(--text-muted); z-index: 5; margin-bottom: 12px; font-family: var(--font-sci);">
+            HIGH SCORE &bull; CAMPAIGN: <span id="campaignHighScore" style="color:var(--neon-green)">0</span> &bull; ENDLESS: <span id="endlessHighScore" style="color:var(--neon-cyan)">0</span>
+        </div>
+    </div>
+
+    <!-- DIFFICULTY SELECT SCREEN -->
+    <div id="difficultyScreen" class="screen">
+        <div class="title-container" style="margin-top: 20px; z-index: 5;">
+            <h2 class="glitch-title" style="font-size: 1.8rem;">เลือกระดับความยาก</h2>
+            <div class="sub-title" style="color: var(--neon-cyan); text-shadow: var(--glow-cyan);">DIFFICULTY SELECT</div>
+        </div>
+
+        <div class="menu-options" style="margin-top: 25px; display: flex; flex-direction: column; gap: 14px; z-index: 5;">
+            <!-- Easy Card -->
+            <div class="glass-panel" style="cursor: pointer; border-color: rgba(0, 245, 160, 0.4); padding: 18px; border-radius: 12px; transition: transform 0.2s;" onclick="App.selectDifficulty('easy')">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <span style="font-size: 1.3rem; font-weight: bold; color: var(--neon-green);"><i class="fa-solid fa-seedling"></i> ง่าย (Easy)</span>
+                    <span class="hud-label" style="background: rgba(0, 245, 160, 0.15); color: var(--neon-green); padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 0.75rem; font-family: var(--font-sci);">LIVES: 5 | SPEED: 0.75x</span>
+                </div>
+                <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;">ความเร็วรถช้าลง สิ่งกีดขวางสารปนเปื้อนน้อย เหมาะสำหรับการเรียนรู้เคมีสำหรับผู้เริ่มต้น</p>
+            </div>
+
+            <!-- Medium Card -->
+            <div class="glass-panel" style="cursor: pointer; border-color: rgba(255, 183, 3, 0.4); padding: 18px; border-radius: 12px; transition: transform 0.2s;" onclick="App.selectDifficulty('medium')">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <span style="font-size: 1.3rem; font-weight: bold; color: var(--neon-yellow);"><i class="fa-solid fa-flask"></i> ปานกลาง (Medium)</span>
+                    <span class="hud-label" style="background: rgba(255, 183, 3, 0.15); color: var(--neon-yellow); padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 0.75rem; font-family: var(--font-sci);">LIVES: 3 | SPEED: 1.0x</span>
+                </div>
+                <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;">ระดับมาตรฐาน ความเร็วและอัตราสิ่งกีดขวางปกติ มีทั้งความสนุกและความท้าทาย</p>
+            </div>
+
+            <!-- Hard Card -->
+            <div class="glass-panel" style="cursor: pointer; border-color: rgba(243, 85, 136, 0.4); padding: 18px; border-radius: 12px; transition: transform 0.2s;" onclick="App.selectDifficulty('hard')">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <span style="font-size: 1.3rem; font-weight: bold; color: var(--neon-magenta);"><i class="fa-solid fa-skull"></i> ยาก (Hard)</span>
+                    <span class="hud-label" style="background: rgba(243, 85, 136, 0.15); color: var(--neon-magenta); padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 0.75rem; font-family: var(--font-sci);">LIVES: 2 | SPEED: 1.35x</span>
+                </div>
+                <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;">ระดับวิเคราะห์เคมีระดับสูง! ความเร็วซิ่งทะลุมิติพุ่งกระฉูด สิ่งปนเปื้อนปะปนถี่ขึ้น และเกราะช่วยเหลือน้อยลง</p>
+            </div>
+        </div>
+
+        <button class="btn-sci-fi" style="margin-top: auto; margin-bottom: 10px; z-index: 5;" onclick="App.showScreen('menuScreen')">
+            <i class="fa-solid fa-chevron-left"></i> ย้อนกลับ
+        </button>
+    </div>
+
+    <!-- INSTRUCTIONS SCREEN -->
+    <div id="instructionScreen" class="screen">
+        <div class="title-container">
+            <h2 class="glitch-title" style="font-size: 1.8rem;">วิธีการเล่น</h2>
+            <div class="sub-title">GUIDE TERMINAL</div>
+        </div>
+        
+        <div class="instructions-content" style="margin-top: 15px;">
+            <div class="glass-panel inst-item">
+                <div class="inst-icon"><i class="fa-solid fa-arrows-left-right"></i></div>
+                <div>
+                    <h3 style="color: var(--neon-cyan); font-weight:700; margin-bottom: 4px;">การบังคับรถสารละลาย</h3>
+                    <p style="font-size: 0.9rem; color: var(--text-muted);">กดปุ่มลูกศร <kbd>&larr;</kbd> <kbd>&rarr;</kbd> หรือกดคีย์ <kbd>A</kbd> <kbd>D</kbd> บนคีย์บอร์ด หรือแตะครึ่งหน้าจอด้านซ้าย/ขวา บนหน้าจอสัมผัสเพื่อสลับเลนรถ</p>
+                </div>
+            </div>
+
+            <div class="glass-panel inst-item">
+                <div class="inst-icon" style="color: var(--neon-green); border-color: var(--neon-green); background: rgba(0,245,160,0.1);"><i class="fa-solid fa-bullseye"></i></div>
+                <div>
+                    <h3 style="color: var(--neon-green); font-weight:700; margin-bottom: 4px;">ดูภารกิจปัจจุบัน</h3>
+                    <p style="font-size: 0.9rem; color: var(--text-muted);">ดูคำสั่งในแถบแจ้งเตือนด้านบน ว่าต้องเก็บสารประเภทใด (ตัวทำละลาย, ตัวละลาย, ปัจจัย, สารละลาย) การเก็บถูกต้องเพิ่ม +10/20 คะแนน</p>
+                </div>
+            </div>
+
+            <div class="glass-panel inst-item">
+                <div class="inst-icon" style="color: var(--neon-magenta); border-color: var(--neon-magenta); background: rgba(243,85,136,0.1);"><i class="fa-solid fa-shield-halved"></i></div>
+                <div>
+                    <h3 style="color: var(--neon-magenta); font-weight:700; margin-bottom: 4px;">ระวังอันตราย & ตัวเสริมพลัง</h3>
+                    <p style="font-size: 0.9rem; color: var(--text-muted);">หลบสิ่งปนเปื้อน (Obstacles) หรือการชนสารที่ผิดเป้าหมาย พลังชีวิตจะลดลง! สังเกตตัวเสริมพลังดีๆ เพื่อเก็บเกราะป้องกัน คูณสอง หรือสโลว์เวลา</p>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn-sci-fi" style="margin-top: auto; margin-bottom: 10px;" onclick="App.showScreen('menuScreen')">
+            <i class="fa-solid fa-chevron-left"></i> กลับหน้าหลัก
+        </button>
+    </div>
+
+    <!-- VIRTUAL CHEMISTRY LAB SCREEN -->
+    <div id="libraryScreen" class="screen">
+        <div class="title-container" style="margin-bottom: 10px;">
+            <h2 class="glitch-title" style="font-size: 1.8rem;">ห้องจำลองเคมี</h2>
+            <div class="sub-title" style="color: var(--neon-magenta); text-shadow: var(--glow-magenta);">VIRTUAL SOLVENT LAB</div>
+        </div>
+
+        <div class="lab-grid">
+            <!-- Selectors -->
+            <div class="glass-panel lab-selectors">
+                <div class="select-group">
+                    <label><i class="fa-solid fa-cubes"></i> เลือกตัวละลาย</label>
+                    <select id="labSolute" class="science-select"></select>
+                </div>
+                <div class="select-group">
+                    <label><i class="fa-solid fa-droplet"></i> เลือกตัวทำละลาย</label>
+                    <select id="labSolvent" class="science-select"></select>
+                </div>
+            </div>
+
+            <!-- Parameters Adjusters -->
+            <div class="glass-panel lab-controls">
+                <div class="slider-group">
+                    <div class="slider-header">
+                        <span class="slider-title"><i class="fa-solid fa-temperature-three-quarters text-red-400"></i> อุณหภูมิสารละลาย</span>
+                        <span id="labTempVal" class="slider-val">25°C</span>
+                    </div>
+                    <input type="range" id="labTemp" class="science-slider" min="0" max="100" value="25">
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <span class="slider-title"><i class="fa-solid fa-rotate text-purple-400"></i> ความเร็วการคน</span>
+                        </div>
+                        <div class="step-tabs" id="stirringTabs">
+                            <div class="step-tab active">ไม่มี</div>
+                            <div class="step-tab">ช้า</div>
+                            <div class="step-tab">เร็ว</div>
+                        </div>
+                    </div>
+
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <span class="slider-title"><i class="fa-solid fa-minimize text-cyan-400"></i> ขนาดสารละลาย</span>
+                        </div>
+                        <div class="step-tabs" id="sizeTabs">
+                            <div class="step-tab active">ก้อนใหญ่</div>
+                            <div class="step-tab">เกล็ด</div>
+                            <div class="step-tab">ผงบด</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Virtual Demonstration Beaker & Result Box -->
+            <div class="glass-panel simulation-chamber">
+                <div class="flask-container">
+                    <!-- Glass flask background vector outline -->
+                    <svg class="beaker-svg" viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M35 15 L65 15 M40 15 L40 40 L10 115 A 8 8 0 0 0 18 123 L82 123 A 8 8 0 0 0 90 115 L60 40 L60 15" 
+                              fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+                    </svg>
+                    <!-- Animated beaker internal liquid element -->
+                    <div class="beaker-liquid" id="beakerLiquid" style="height: 55px; background-color: rgba(14,165,233,0.35);">
+                        <div class="liquid-wave"></div>
+                    </div>
+                    <!-- Internal particles dispersion simulator canvas -->
+                    <canvas class="beaker-particles-canvas" id="beakerCanvas" width="96" height="120"></canvas>
+                </div>
+                
+                <div class="science-report-panel" id="labExplanation">
+                    <!-- Dynamic Science Report generated here -->
+                </div>
+            </div>
+        </div>
+
+        <button class="btn-sci-fi" style="margin-top: auto; margin-bottom: 4px;" onclick="App.showScreen('menuScreen')">
+            <i class="fa-solid fa-chevron-left"></i> กลับหน้าหลัก
+        </button>
+    </div>
+
+    <!-- ACHIEVEMENTS TERMINAL SCREEN (COMBINED WITH LEADERBOARD) -->
+    <div id="achievementsScreen" class="screen">
+        <div class="title-container" style="margin-bottom: 8px;">
+            <h2 class="glitch-title" style="font-size: 1.8rem;">เกียรติยศนักซิ่ง</h2>
+            <div class="sub-title" style="color: var(--neon-yellow); text-shadow: 0 0 10px rgba(255,183,3,0.4);">LEADERBOARD & ACHIEVEMENTS</div>
+        </div>
+
+        <!-- Master Tabs -->
+        <div class="step-tabs" style="margin-bottom: 12px; z-index: 5;">
+            <div class="step-tab active" id="tabBtnLeaderboard" onclick="App.toggleHonorsTab('leaderboard')">ตารางคะแนนสูงสุด</div>
+            <div class="step-tab" id="tabBtnAchievements" onclick="App.toggleHonorsTab('achievements')">เหรียญความสำเร็จ</div>
+        </div>
+
+        <!-- LEADERBOARDS SECTION -->
+        <div id="leaderboardSection" style="display: flex; flex-direction: column; gap: 10px; height: 100%; overflow: hidden; z-index: 5;">
+            <!-- Mode Sub-Tabs -->
+            <div style="display: flex; gap: 6px; background: rgba(0, 0, 0, 0.2); padding: 3px; border-radius: 8px;">
+                <div class="step-tab active" id="subTabBtnCampaign" style="font-size: 0.8rem; padding: 4px;" onclick="App.toggleLeaderboardMode('campaign')">แคมเปญ</div>
+                <div class="step-tab" id="subTabBtnEndless" style="font-size: 0.8rem; padding: 4px;" onclick="App.toggleLeaderboardMode('endless')">ไร้สิ้นสุด</div>
+            </div>
+
+            <!-- Leaderboard List -->
+            <div class="glass-panel" style="flex: 1; overflow-y: auto; padding: 12px; margin-bottom: 0;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem;">
+                    <thead>
+                        <tr style="border-bottom: 1.5px solid var(--border-glow); color: var(--neon-cyan); font-weight: bold;">
+                            <th style="padding: 6px 4px; width: 12%; text-align: center;">อันดับ</th>
+                            <th style="padding: 6px 4px; width: 40%;">ชื่อผู้ซิ่ง</th>
+                            <th style="padding: 6px 4px; width: 18%; text-align: right;">คะแนน</th>
+                            <th style="padding: 6px 4px; width: 15%; text-align: center;">ระดับ</th>
+                            <th style="padding: 6px 4px; width: 15%; text-align: right;">วันที่</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboardTableBody">
+                        <!-- Rendered rows -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ACHIEVEMENTS SECTION -->
+        <div id="achievementsSection" style="display: none; height: 100%; overflow: hidden; z-index: 5;">
+            <div class="achievements-grid" id="achievementsGrid">
+                <!-- Rendered achievements cards -->
+            </div>
+        </div>
+
+        <button class="btn-sci-fi btn-yellow" style="margin-top: auto; margin-bottom: 10px; z-index: 5;" onclick="App.showScreen('menuScreen')">
+            <i class="fa-solid fa-chevron-left"></i> กลับหน้าหลัก
+        </button>
+    </div>
+
+    <!-- SETTINGS CONTROL PANEL SCREEN -->
+    <div id="settingsScreen" class="screen">
+        <div class="title-container">
+            <h2 class="glitch-title" style="font-size: 1.8rem;">ตั้งค่าระบบ</h2>
+            <div class="sub-title">SYSTEM CONFIG</div>
+        </div>
+
+        <div class="settings-panel" style="margin-top: 25px;">
+            <div class="glass-panel slider-group">
+                <div class="slider-header">
+                    <span class="slider-title"><i class="fa-solid fa-volume-high text-cyan-400"></i> เสียงหลัก (Master Volume)</span>
+                </div>
+                <input type="range" id="volumeMaster" class="science-slider" min="0" max="1" step="0.05" value="0.5">
+            </div>
+
+            <div class="glass-panel slider-group">
+                <div class="slider-header">
+                    <span class="slider-title"><i class="fa-solid fa-music text-purple-400"></i> ดนตรีสังเคราะห์ (BGM Volume)</span>
+                </div>
+                <input type="range" id="volumeBGM" class="science-slider" min="0" max="1" step="0.05" value="0.3">
+            </div>
+
+            <div class="glass-panel slider-group">
+                <div class="slider-header">
+                    <span class="slider-title"><i class="fa-solid fa-bullhorn text-magenta-400"></i> เสียงพากย์เอฟเฟกต์ (SFX Volume)</span>
+                </div>
+                <input type="range" id="volumeSFX" class="science-slider" min="0" max="1" step="0.05" value="0.7">
+            </div>
+
+            <div class="glass-panel setting-row">
+                <span style="font-weight: 700;"><i class="fa-solid fa-comment-dots text-green-400"></i> เสียงบรรยายวิทยาศาตร์ (TTS)</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="speechToggle" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <button class="btn-sci-fi" style="margin-top: auto; margin-bottom: 10px;" onclick="App.showScreen('menuScreen')">
+            <i class="fa-solid fa-chevron-left"></i> กลับหน้าหลัก
+        </button>
+    </div>
+
+    <!-- GAME ARCADE PLAY SCREEN -->
+    <div id="gameScreen" class="screen">
+        <!-- Level announce overlay text -->
+        <div class="level-announce" id="levelAnnounce">LEVEL UP!</div>
+        
+        <!-- Active HUD layer -->
+        <div class="hud-panel">
+            <div class="hud-left">
+                <div class="hud-stats-card">
+                    <span class="hud-label">คะแนน</span>
+                    <span id="scoreDisplay" class="hud-value">0</span>
+                </div>
+                <div class="hud-stats-card">
+                    <span class="hud-label">พลังชีวิต</span>
+                    <span id="livesDisplay" class="lives-container">❤️❤️❤️</span>
+                </div>
+            </div>
+            
+            <div class="hud-right">
+                <div class="hud-stats-card" style="text-align: right; min-width: 90px;">
+                    <span class="hud-label">ด่าน</span>
+                    <span id="levelVal" class="hud-value" style="color: var(--neon-cyan)">1</span>
+                </div>
+                <button class="hud-btn" onclick="GameEngine.pause(); App.showScreen('pauseScreen');">
+                    <i class="fa-solid fa-pause"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Float Target Mission Indicator -->
+        <div class="mission-center">
+            <div class="mission-label">ภารกิจปัจจุบัน</div>
+            <div class="mission-target" id="missionTargetVal">เก็บ "ตัวทำละลาย" (Solvent)</div>
+        </div>
+
+        <!-- Bottom Power-ups status list -->
+        <div class="powerup-indicators">
+            <!-- Active powerups appear here -->
+        </div>
+
+        <!-- Primary game loop canvas -->
+        <canvas id="gameCanvas"></canvas>
+    </div>
+
+    <!-- PAUSE SCREEN OVERLAY -->
+    <div id="pauseScreen" class="screen" style="background: rgba(4, 7, 15, 0.85); align-items: center; justify-content: center; z-index: 50;">
+        <div class="glass-panel" style="text-align: center; width: 85%; max-width: 320px; padding: 30px;">
+            <div style="font-size: 3.5rem; color: var(--neon-yellow); filter: drop-shadow(0 0 8px var(--neon-yellow)); margin-bottom: 12px;">
+                <i class="fa-solid fa-circle-pause"></i>
+            </div>
+            <h2 class="glitch-title" style="font-size: 1.8rem; margin-bottom: 20px;">หยุดซิ่ง</h2>
+            
+            <div class="menu-options" style="margin-bottom: 0;">
+                <button class="btn-sci-fi btn-green" onclick="App.showScreen('gameScreen'); GameEngine.resume();">
+                    <i class="fa-solid fa-play"></i> เล่นต่อไป
+                </button>
+                <button class="btn-sci-fi" onclick="App.showScreen('settingsScreen')">
+                    <i class="fa-solid fa-sliders"></i> ตั้งค่าเสียง
+                </button>
+                <button class="btn-sci-fi btn-magenta" onclick="GameEngine.stop(); App.showScreen('menuScreen');">
+                    <i class="fa-solid fa-door-open"></i> ถอนตัวจากเกม
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME OVER SCREEN -->
+    <div id="gameOverScreen" class="screen" style="background: rgba(3, 3, 5, 0.95); align-items: center; justify-content: center; z-index: 55;">
+        <div class="glass-panel" style="text-align: center; width: 90%; max-width: 340px; padding: 24px; border-color: var(--neon-magenta); box-shadow: var(--glow-magenta);">
+            <div style="font-size: 3.2rem; color: var(--neon-magenta); filter: drop-shadow(var(--glow-magenta)); margin-bottom: 8px;">
+                <i class="fa-solid fa-skull-crossbones"></i>
+            </div>
+            <h2 class="glitch-title" style="font-size: 2.2rem; color: var(--neon-magenta); text-shadow: var(--glow-magenta); margin-bottom: 8px;">ภารกิจล้มเหลว</h2>
+            <div style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 20px;">ระบบประเมิน: สารละลายปนเปื้อนเกินกำหนด</div>
+            
+            <div class="glass-panel" style="background: rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.06); padding: 12px; margin-bottom: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">คะแนนรวม</div>
+                    <div id="finalScore" style="font-family: var(--font-sci); font-size: 1.8rem; font-weight:700; color: var(--neon-yellow);">0</div>
+                </div>
+                <div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">สถิติสูงสุด</div>
+                    <div id="gameOverHighScore" style="font-family: var(--font-sci); font-size: 1.8rem; font-weight:700; color: var(--neon-green);">0</div>
+                </div>
+            </div>
+
+            <div class="menu-options" style="margin-bottom: 0;">
+                <button class="btn-sci-fi btn-magenta" onclick="App.showScreen('gameScreen'); GameEngine.start(GameEngine.mode);">
+                    <i class="fa-solid fa-rotate-right"></i> เล่นอีกครั้ง
+                </button>
+                <button class="btn-sci-fi" onclick="App.showScreen('menuScreen')">
+                    <i class="fa-solid fa-door-open"></i> กลับหน้าหลัก
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- WIN SCREEN -->
+    <div id="winScreen" class="screen" style="background: rgba(3, 5, 3, 0.95); align-items: center; justify-content: center; z-index: 55;">
+        <div class="glass-panel" style="text-align: center; width: 90%; max-width: 340px; padding: 24px; border-color: var(--neon-green); box-shadow: var(--glow-green);">
+            <div style="font-size: 3.5rem; color: var(--neon-green); filter: drop-shadow(var(--glow-green)); margin-bottom: 8px; animation: float-up 2s infinite alternate;">
+                <i class="fa-solid fa-award"></i>
+            </div>
+            <h2 class="glitch-title" style="font-size: 2rem; color: var(--neon-green); text-shadow: var(--glow-green); margin-bottom: 8px;">ภารกิจสำเร็จ!</h2>
+            <div style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 20px;">คุณคือศาสตราจารย์สารละลายคนใหม่</div>
+            
+            <div class="glass-panel" style="background: rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.06); padding: 12px; margin-bottom: 20px;">
+                <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">คะแนนภารกิจรวม</div>
+                <div id="winScore" style="font-family: var(--font-sci); font-size: 2.2rem; font-weight:900; color: var(--neon-yellow);">500</div>
+            </div>
+
+            <div class="menu-options" style="margin-bottom: 0;">
+                <button class="btn-sci-fi btn-green" onclick="App.showScreen('menuScreen')">
+                    <i class="fa-solid fa-check"></i> เสร็จสิ้นภารกิจ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Game Javascript modules -->
+<script src="chemistry.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
